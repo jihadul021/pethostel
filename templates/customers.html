@@ -162,6 +162,8 @@
     th:nth-child(5)::before { content: '🏠 '; }
     th:nth-child(6)::before { content: '🐕 '; }
     th:nth-child(7)::before { content: '📋 '; }
+    th:nth-child(8)::before { content: '🛡️ '; }
+    th:nth-child(9)::before { content: '⚙️ '; }
 
     td {
       padding: 20px;
@@ -322,6 +324,11 @@
       .customer-address {
         max-width: 150px;
       }
+
+      .role-action {
+        padding: 8px 12px;
+        font-size: 0.8rem;
+      }
     }
 
     /* Loading animation */
@@ -344,10 +351,7 @@
 </head>
 <body>
   <div class="container">
-    <div class="header">
-      <h1>Customer Information</h1>
-      <p>Complete overview of all registered customers</p>
-    </div>
+    {% include 'includes/admin_home_nav.html' with admin_home_title="Manager's Dashboard" admin_home_subtitle='Complete control of your pet hostel operations' admin_active_nav='customers' admin_nav_mode='admin' admin_nav_show_rooms=True %}
 
     <div class="table-container">
       <div class="stats">
@@ -369,6 +373,8 @@
             <th>Address</th>
             <th>Pets</th>
             <th>Booking IDs</th>
+            <th>Role</th>
+            <th>Action</th>
           </tr>
         </thead>
         <tbody>
@@ -417,6 +423,23 @@
                   <span class="no-data">No bookings</span>
                 {% endfor %}
               </div>
+            </td>
+            <td>
+              {% if user.is_staff %}
+                <span class="customer-birth" style="background:#e3f2fd;color:#1976d2;">Staff</span>
+              {% else %}
+                <span class="customer-birth">Customer</span>
+              {% endif %}
+            </td>
+            <td>
+              <form action="{% url 'toggle_staff_role' user.id %}" method="post">
+                {% csrf_token %}
+                {% if user.is_staff %}
+                  <button type="submit" class="role-action" style="background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%); color: white; border: none; border-radius: 10px; padding: 10px 14px; font-weight: 700; cursor: pointer;">Remove Staff</button>
+                {% else %}
+                  <button type="submit" class="role-action" style="background: linear-gradient(135deg, #4caf50 0%, #45a049 100%); color: white; border: none; border-radius: 10px; padding: 10px 14px; font-weight: 700; cursor: pointer;">Make Staff</button>
+                {% endif %}
+              </form>
             </td>
           </tr>
           {% endif %}

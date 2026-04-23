@@ -360,20 +360,40 @@
     </header>
 
     <div class="main-content">
-        <div class="success-container">
+            <div class="success-container">
             <span class="success-icon">🎉</span>
-            <h2 class="success-title">Booking Confirmed!</h2>
-            <p class="success-message">
-                Congratulations! Your pet's reservation has been successfully confirmed.
-                We're excited to welcome your furry friend to our pet hostel family!
+            <h2 class="success-title">Booking Submitted!</h2>
+            <p class="success-message" data-booking-message data-stripe-pending="{{ stripe_payment_pending|yesno:'true,false' }}">
+                {% if booking.payment_status == 'Paid' %}
+                    Your booking has been paid and confirmed. We’ll prepare everything for your furry friend right away.
+                {% elif stripe_payment_pending %}
+                    Your card payment is being confirmed. This receipt will update automatically once Stripe finishes.
+                {% else %}
+                    Your booking request has been received and is now pending staff confirmation.
+                    We’ll prepare everything for your furry friend as soon as it is approved.
+                {% endif %}
             </p>
 
             <div class="booking-summary">
                 <h3 class="summary-title">Booking Summary</h3>
                 <div class="summary-item">
                     <span class="summary-label">Booking ID:</span>
-                    <span class="summary-value">#{{ booking.id }}</span>
+                    <span class="summary-value" data-booking-id>#{{ booking.id }}</span>
                 </div>
+                <div class="summary-item">
+                    <span class="summary-label">Status:</span>
+                    <span class="summary-value" data-booking-status>{{ booking.status }}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Payment Status:</span>
+                    <span class="summary-value" data-booking-payment-status>{{ booking.payment_status }}</span>
+                </div>
+                {% if booking.payment_method %}
+                <div class="summary-item">
+                    <span class="summary-label">Payment Method:</span>
+                    <span class="summary-value" data-booking-payment-method>{{ booking.payment_method }}</span>
+                </div>
+                {% endif %}
                 <div class="summary-item">
                     <span class="summary-label">Check-in Date:</span>
                     <span class="summary-value">{{ booking.check_in_date }}</span>
@@ -400,6 +420,30 @@
                 <a href="{% url 'download_receipt' booking.id %}" class="download-btn">
                     Download Receipt
                 </a>
+                {% if booking.payment_status == 'Unpaid' and booking.status != 'Cancelled' and booking.status != 'Completed' %}
+                <form action="{% url 'pay_booking' booking.id %}" method="post" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;" data-payment-form>
+                    {% csrf_token %}
+                    <select name="payment_method" style="padding:12px 16px;border-radius:12px;border:1px solid #d1d5db;" data-payment-method-select>
+                        <option value="Cash">Cash</option>
+                        <option value="Card">Card</option>
+                    </select>
+                    <span style="font-size:0.85rem;color:#6b7280;">Cash stays unpaid. Card opens Stripe Checkout in test mode.</span>
+                    <button type="submit" class="home-action-btn" style="border: none; cursor: pointer;">Pay Now</button>
+                </form>
+                {% endif %}
+                {% if can_manage_bookings %}
+                    {% if booking.status != 'Completed' and booking.status != 'Cancelled' and booking.payment_status != 'Paid' %}
+                    <form action="{% url 'cancel_booking' booking.id %}" method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="home-action-btn" style="border: none; cursor: pointer;">Cancel Booking</button>
+                    </form>
+                    {% endif %}
+                {% elif booking.status == 'Pending' and booking.payment_status != 'Paid' %}
+                <form action="{% url 'cancel_booking' booking.id %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="home-action-btn" style="border: none; cursor: pointer;">Cancel Booking</button>
+                </form>
+                {% endif %}
                 <a href="/" class="home-action-btn">
                     Back to Homepage
                 </a>
@@ -410,5 +454,56 @@
     <footer>
         <p>&copy; 2025 Pet Hostel - Thank you for choosing us!</p>
     </footer>
+    <script>
+      (function () {
+        const paymentMethod = document.querySelector('[data-booking-payment-method]');
+        const stripePending = document.querySelector('[data-stripe-pending]');
+        const shouldPoll = (stripePending && stripePending.dataset.stripePending === 'true')
+          || (paymentMethod && paymentMethod.textContent.trim() === 'Card');
+        if (!shouldPoll) {
+          return;
+        }
+
+        const bookingStatus = document.querySelector('[data-booking-status]');
+        const paymentStatus = document.querySelector('[data-booking-payment-status]');
+        const message = document.querySelector('[data-booking-message]');
+        const bookingIdNode = document.querySelector('[data-booking-id]');
+        const bookingId = bookingIdNode ? bookingIdNode.textContent.replace('#', '').trim() : '';
+        if (!bookingId) {
+          return;
+        }
+
+        const refreshBookingState = async () => {
+          try {
+            const response = await fetch(`/bookings/${bookingId}/status/`, {
+              headers: { 'X-Requested-With': 'XMLHttpRequest' },
+              credentials: 'same-origin',
+            });
+            if (!response.ok) {
+              return;
+            }
+            const data = await response.json();
+            bookingStatus.textContent = data.status;
+            paymentStatus.textContent = data.payment_status;
+            if (data.payment_method) {
+              if (paymentMethod) {
+                paymentMethod.textContent = data.payment_method;
+              }
+            }
+            if (data.payment_status === 'Paid') {
+              message.textContent = 'Your booking has been paid and confirmed. We’ll prepare everything for your furry friend right away.';
+              clearInterval(window.__pethostelBookingPoll);
+            } else if (data.payment_method === 'Card') {
+              message.textContent = 'Your card payment is being confirmed. This receipt will update automatically once Stripe finishes.';
+            }
+          } catch (error) {
+            // Keep polling quietly until Stripe or the webhook finalizes the booking.
+          }
+        };
+
+        window.__pethostelBookingPoll = window.setInterval(refreshBookingState, 2000);
+        refreshBookingState();
+      })();
+    </script>
 </body>
 </html>

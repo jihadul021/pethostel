@@ -348,7 +348,7 @@
             <p class="subtitle">Find the perfect accommodation for your furry friend</p>
         </div>
 
-        <form action="availability" method="post" class="booking-form">
+        <form action="{% url 'availability' %}" method="post" class="booking-form">
             {% csrf_token %}
 
             {% if messages %}
@@ -390,9 +390,9 @@
                 <label for="room-type">Room Type</label>
                 <select name="room_type" id="room-type" required>
                     <option value="">Select Room Type</option>
-                    <option value="normal"> Normal - Basic Comfort</option>
-                    <option value="standard"> Standard - Enhanced Care</option>
-                    <option value="premium"> Premium - Luxury Stay</option>
+                    <option value="Normal"> Normal - Basic Comfort</option>
+                    <option value="Standard"> Standard - Enhanced Care</option>
+                    <option value="Premium"> Premium - Luxury Stay</option>
                 </select>
             </div>
 

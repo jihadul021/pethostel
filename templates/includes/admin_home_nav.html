@@ -1,0 +1,143 @@
+<style>
+    header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px 0;
+        position: relative;
+        overflow: hidden;
+    }
+
+    header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: repeating-linear-gradient(
+            45deg,
+            transparent,
+            transparent 10px,
+            rgba(255,255,255,0.05) 10px,
+            rgba(255,255,255,0.05) 20px
+        );
+        animation: float 20s linear infinite;
+    }
+
+    @keyframes float {
+        0% { transform: translateX(-50px) translateY(-50px); }
+        100% { transform: translateX(50px) translateY(50px); }
+    }
+
+    .header-content {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+        position: relative;
+        z-index: 1;
+    }
+
+    header h1 {
+        font-size: 3rem;
+        text-align: center;
+        margin-bottom: 10px;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        position: relative;
+    }
+
+    header h1::before {
+        content: '🏨';
+        margin-right: 15px;
+    }
+
+    header h1::after {
+        content: '🐾';
+        margin-left: 15px;
+    }
+
+    .header-subtitle {
+        text-align: center;
+        font-size: 1.3rem;
+        margin-bottom: 30px;
+        opacity: 0.9;
+    }
+
+    .nav-buttons {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 30px;
+    }
+
+    .nav-button {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        padding: 12px 25px;
+        text-decoration: none;
+        border-radius: 25px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(10px);
+        border: 2px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .nav-button.active {
+        background: rgba(255, 255, 255, 0.35);
+        border-color: rgba(255, 255, 255, 0.65);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.18);
+    }
+
+    .nav-button:hover {
+        background: rgba(255, 255, 255, 0.3);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    @media (max-width: 768px) {
+        header h1 {
+            font-size: 2rem;
+        }
+
+        .nav-buttons {
+            justify-content: center;
+        }
+    }
+</style>
+
+<header>
+    <div class="header-content">
+        {% if not user.is_superuser %}
+            <h1>Pet Hostel</h1>
+            <p class="header-subtitle">Your pet's second home!</p>
+        {% else %}
+            <h1>{{ admin_home_title|default:"Manager's Dashboard" }}</h1>
+            <p class="header-subtitle">{{ admin_home_subtitle|default:"Complete control of your pet hostel operations" }}</p>
+        {% endif %}
+
+        <div class="nav-buttons">
+            {% if not user.is_authenticated %}
+                <a href="{% url 'login' %}" class="nav-button">Sign In</a>
+                <a href="{% url 'register' %}" class="nav-button">Register</a>
+            {% else %}
+                {% if user.is_superuser %}
+                    <a href="{% url 'home' %}" class="nav-button{% if admin_active_nav == '' %} active{% endif %}">Home</a>
+                    <a href="{% url 'admin dashboard' %}" class="nav-button{% if admin_active_nav == 'dashboard' %} active{% endif %}">Dashboard</a>
+                    <a href="{% url 'booking list' %}" class="nav-button{% if admin_active_nav == 'bookings' %} active{% endif %}">All Bookings</a>
+                    <a href="{% url 'customers' %}" class="nav-button{% if admin_active_nav == 'customers' %} active{% endif %}">Customers</a>
+                    <a href="{% url 'employee_list' %}" class="nav-button{% if admin_active_nav == 'employees' %} active{% endif %}">Employees</a>
+                    <a href="{% url 'room' %}" class="nav-button{% if admin_active_nav == 'rooms' %} active{% endif %}">Room Details</a>
+                    <a href="{% url 'availability calendar' %}" class="nav-button{% if admin_active_nav == 'calendar' %} active{% endif %}">Calendar</a>
+                {% elif user.is_staff %}
+                    <a href="{% url 'booking list' %}" class="nav-button{% if admin_active_nav == 'bookings' %} active{% endif %}">Booking Queue</a>
+                    <a href="{% url 'availability calendar' %}" class="nav-button{% if admin_active_nav == 'calendar' %} active{% endif %}">Availability</a>
+                {% else %}
+                    <a href="{% url 'pet register' %}" class="nav-button">Add Your Pet</a>
+                    <a href="{% url 'search' %}" class="nav-button">Book Now</a>
+                    <a href="{% url 'booking list' %}" class="nav-button">Booking History</a>
+                {% endif %}
+                <a href="{% url 'logout' %}" class="nav-button">Sign Out</a>
+            {% endif %}
+        </div>
+    </div>
+</header>

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pet Hostel - Availability Calendar</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%);
+      color: #e5eefb;
+      min-height: 100vh;
+      padding: 24px;
+    }
+    .wrap { max-width: 1500px; margin: 0 auto; }
+    .hero {
+      background: rgba(15, 23, 42, .76);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 24px;
+      padding: 24px;
+      margin-bottom: 18px;
+    }
+    .hero h1 { font-size: 2.2rem; margin-bottom: 6px; }
+    .hero p { color: #cbd5e1; }
+    .top-links { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+    .top-links a {
+      text-decoration: none;
+      color: white;
+      background: rgba(255,255,255,.10);
+      border: 1px solid rgba(255,255,255,.14);
+      padding: 10px 14px;
+      border-radius: 999px;
+      display: inline-block;
+      font-weight: 600;
+    }
+    .panel { background: rgba(15, 23, 42, .82); border: 1px solid rgba(148,163,184,.18); border-radius: 22px; padding: 20px; box-shadow: 0 20px 40px rgba(0,0,0,.22); }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .stat { background: rgba(255,255,255,.06); border-radius: 18px; padding: 16px; }
+    .stat h3 { color: #cbd5e1; font-size: .85rem; text-transform: uppercase; margin-bottom: 8px; }
+    .stat .value { font-size: 1.8rem; font-weight: 800; }
+    .calendar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .day {
+      text-decoration: none;
+      color: #e2e8f0;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 16px;
+      padding: 12px;
+      text-align: center;
+      transition: transform .2s ease, background .2s ease;
+    }
+    .day:hover { transform: translateY(-2px); background: rgba(79,172,254,.18); }
+    .day.active { background: rgba(34,197,94,.22); border-color: rgba(34,197,94,.35); }
+    .day .dow { display: block; font-size: .8rem; color: #94a3b8; text-transform: uppercase; }
+    .day .date { display: block; font-size: 1.1rem; font-weight: 700; margin-top: 6px; }
+    .grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 16px; }
+    .table { width: 100%; border-collapse: collapse; }
+    .table th, .table td { padding: 12px 10px; border-bottom: 1px solid rgba(148,163,184,.15); text-align: left; }
+    .table th { color: #cbd5e1; text-transform: uppercase; font-size: .8rem; }
+    .badge {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(79,172,254,.15);
+      border: 1px solid rgba(79,172,254,.25);
+      font-weight: 700;
+    }
+    .booking-list { max-height: 420px; overflow: auto; }
+    .muted { color: #94a3b8; }
+    .searchbar {
+      display: flex;
+      gap: 10px;
+      margin: 16px 0 18px;
+      flex-wrap: wrap;
+    }
+    input[type="date"], button {
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,.14);
+      padding: 12px 14px;
+      background: rgba(255,255,255,.08);
+      color: #fff;
+      font: inherit;
+    }
+    button {
+      cursor: pointer;
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      border: none;
+      font-weight: 700;
+    }
+    @media (max-width: 1000px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    {% include 'includes/admin_home_nav.html' with admin_home_title="Manager's Dashboard" admin_home_subtitle='Complete control of your pet hostel operations' admin_active_nav='calendar' admin_nav_mode='admin' admin_nav_show_rooms=True %}
+
+    <form method="get" class="searchbar">
+      <input type="date" name="date" value="{{ selected_date|date:'Y-m-d' }}">
+      <button type="submit">Check Day</button>
+    </form>
+
+    <div class="stats">
+      <div class="stat"><h3>Selected Date</h3><div class="value">{{ selected_date|date:"M d, Y" }}</div></div>
+      <div class="stat"><h3>Total Capacity</h3><div class="value">{{ total_capacity }}</div></div>
+      <div class="stat"><h3>Booked</h3><div class="value">{{ total_booked }}</div></div>
+      <div class="stat"><h3>Available</h3><div class="value">{{ available_total }}</div></div>
+    </div>
+
+    <div class="panel">
+      <div class="calendar">
+        {% for day in calendar_days %}
+          <a class="day {% if day == selected_date %}active{% endif %}" href="{% url 'availability calendar' %}?date={{ day|date:'Y-m-d' }}">
+            <span class="dow">{{ day|date:"D" }}</span>
+            <span class="date">{{ day|date:"M j" }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="grid" style="margin-top:16px;">
+      <div class="panel">
+        <h2 style="margin-bottom:12px;">Category Availability</h2>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>Capacity</th>
+              <th>Booked</th>
+              <th>Available</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in categories %}
+            <tr>
+              <td><span class="badge">{{ row.category }}</span></td>
+              <td>{{ row.capacity }}</td>
+              <td>{{ row.booked }}</td>
+              <td>{{ row.available }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="muted">No rooms configured yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="panel">
+        <h2 style="margin-bottom:12px;">Bookings On Selected Day</h2>
+        <div class="booking-list">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Customer</th>
+                <th>Category</th>
+                <th>Pets</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for book in overlapping_bookings %}
+              <tr>
+                <td>#{{ book.id }}</td>
+                <td>{{ book.customer.first_name }} {{ book.customer.last_name }}</td>
+                <td>{{ book.room_category }}</td>
+                <td>{{ book.number_of_pets }}</td>
+                <td>{{ book.status }}</td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="5" class="muted">No bookings on this date.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

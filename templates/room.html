@@ -412,10 +412,7 @@
 </head>
 <body>
   <div class="container">
-    <div class="header">
-      <h1>Room Management</h1>
-      <p>Manage your pet hostel room categories and pricing</p>
-    </div>
+    {% include 'includes/admin_home_nav.html' with admin_home_title="Manager's Dashboard" admin_home_subtitle='Complete control of your pet hostel operations' admin_active_nav='rooms' admin_nav_mode='admin' admin_nav_show_rooms=True %}
 
     <div class="content">
       <div class="stats-section">
@@ -471,13 +468,13 @@
       {% endif %}
 
       <div class="action-buttons">
-        <a href="add_room" class="action-btn btn-add">
+        <a href="{% url 'add room' %}" class="action-btn btn-add">
           <span>➕</span>Add New Room
         </a>
-        <a href="remove_room" class="action-btn btn-remove">
+        <a href="{% url 'remove room' %}" class="action-btn btn-remove">
           <span>🗑️</span>Remove Room
         </a>
-        <a href="change_price" class="action-btn btn-price">
+        <a href="{% url 'price change' %}" class="action-btn btn-price">
           <span>💰</span>Change Price
         </a>
       </div>

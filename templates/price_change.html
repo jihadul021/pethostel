@@ -387,26 +387,22 @@
 </head>
 <body>
     <div class="form-container">
-        <div class="form-header">
-            <span class="price-icon">💰</span>
-            <h1>Change Room Price</h1>
-            <p class="form-subtitle">Update pricing for your room categories</p>
-        </div>
+        {% include 'includes/admin_home_nav.html' with admin_home_title="Manager's Dashboard" admin_home_subtitle='Complete control of your pet hostel operations' admin_active_nav='rooms' admin_nav_mode='admin' admin_nav_show_rooms=True %}
 
         <div class="info-box">
             <div class="info-text">Select a room category and set the new price per night</div>
         </div>
 
-        <form action="change_price" method="post" class="price-form">
+        <form action="{% url 'price change' %}" method="post" class="price-form">
             {% csrf_token %}
 
             <div class="form-group">
                 <label for="category" class="form-label category-label">Room Category</label>
                 <select name="category" id="category" required>
                     <option value="">Select Room Category</option>
-                    <option value="normal">🏠 Normal Room - Basic Comfort</option>
-                    <option value="standard">🏡 Standard Room - Enhanced Care</option>
-                    <option value="premium">🏰 Premium Room - Luxury Stay</option>
+                    <option value="Normal">🏠 Normal Room - Basic Comfort</option>
+                    <option value="Standard">🏡 Standard Room - Enhanced Care</option>
+                    <option value="Premium">🏰 Premium Room - Luxury Stay</option>
                 </select>
 
                 <div class="category-preview">

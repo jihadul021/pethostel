@@ -336,6 +336,39 @@
       margin: 0;
     }
 
+    .staff-section {
+      margin-top: 40px;
+      background: white;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+    }
+
+    .section-title {
+      padding: 20px 24px;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #333;
+      border-bottom: 1px solid #eee;
+    }
+
+    .staff-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 800px;
+    }
+
+    .role-toggle {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 20px;
+      font-weight: 700;
+      cursor: pointer;
+      color: white;
+      background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+      box-shadow: 0 5px 15px rgba(244, 67, 54, 0.25);
+    }
+
     .empty-state {
       text-align: center;
       padding: 80px 20px;
@@ -416,10 +449,7 @@
 </head>
 <body>
   <div class="container">
-    <div class="header">
-      <h1>Employee Management</h1>
-      <p>Manage your pet hostel team members</p>
-    </div>
+    {% include 'includes/admin_home_nav.html' with admin_home_title="Manager's Dashboard" admin_home_subtitle='Complete control of your pet hostel operations' admin_active_nav='employees' admin_nav_mode='admin' admin_nav_show_rooms=True %}
 
     <div class="content">
       <div class="action-section">
@@ -433,7 +463,7 @@
             <p>Status</p>
           </div>
         </div>
-        <a href="employee_add" class="add-employee-btn">Add New Employee</a>
+        <a href="{% url 'employee_add' %}" class="add-employee-btn">Add New Employee</a>
       </div>
 
       {% if employees %}
@@ -462,7 +492,7 @@
                 {{ em.name }}
               </td>
               <td>
-                <span class="employee-gender {% if em.gender == 'male' %}gender-male{% elif em.gender == 'female' %}gender-female{% else %}gender-other{% endif %}">
+                <span class="employee-gender {% if em.gender|lower == 'male' %}gender-male{% elif em.gender|lower == 'female' %}gender-female{% else %}gender-other{% endif %}">
                   {{ em.gender }}
                 </span>
               </td>
@@ -495,9 +525,10 @@
         <span class="empty-icon">👥</span>
         <div class="empty-text">No Employees Found</div>
         <div class="empty-subtext">Start building your team by adding your first employee</div>
-        <a href="employee_add" class="add-employee-btn">Add First Employee</a>
+        <a href="{% url 'employee_add' %}" class="add-employee-btn">Add First Employee</a>
       </div>
       {% endif %}
+
     </div>
   </div>
 </body>

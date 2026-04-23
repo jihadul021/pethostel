@@ -364,11 +364,7 @@
 </head>
 <body>
   <div class="form-container">
-    <div class="form-header">
-      <span class="employee-icon">👨‍💼</span>
-      <h1>Add New Employee</h1>
-      <p class="form-subtitle">Expand your pet hostel team</p>
-    </div>
+    {% include 'includes/admin_home_nav.html' with admin_home_title="Manager's Dashboard" admin_home_subtitle='Complete control of your pet hostel operations' admin_active_nav='employees' admin_nav_mode='admin' admin_nav_show_rooms=True %}
 
     <div class="info-box">
       <div class="info-text">Fill out the employee information to add them to your team</div>

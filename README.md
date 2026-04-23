@@ -1,33 +1,74 @@
+
 # 🏨 Pet Hostel - Your Pet's Second Home
 
-A comprehensive Django-based web application for managing pet boarding services. This platform allows pet owners to book accommodations for their pets while providing administrators with powerful management tools.
+A modern Django-based web application for managing pet boarding services. Pet Hostel offers a seamless experience for pet owners and powerful tools for administrators and staff.
 
-### 🌐 Live Demo :  [Pet Hostel Website](https://pethostel.pythonanywhere.com)
+🌐 **Live Demo:** [Pet Hostel Website](https://pethostel.pythonanywhere.com)
 
-## Features
+---
 
-### For Pet Owners
-- **User Registration & Authentication** - Secure account creation and login
-- **Pet Profile Management** - Add and manage multiple pets with detailed information
-- **Room Availability Search** - Real-time availability checking with flexible date selection
-- **Online Booking System** - Easy reservation process with automatic cost calculation
-- **Booking Receipt & PDF Download** - Professional receipts with complete booking details
-- **Responsive Design** - Beautiful, mobile-friendly interface
+##  Features & Updates (2026)
 
-### For Administrators
--  **Dashboard Overview** - Quick stats on bookings, rooms, customers, and employees
--  **Room Management** - Add, remove, and modify room categories (Normal, Standard, Premium)
--  **Dynamic Pricing** - Update room prices in real-time
--  **Customer Management** - View all registered users and their booking history
--  **Employee Management** - Add and manage staff members
--  **Booking Analytics** - Complete booking list with filtering options
--  **Real-time Availability Tracking** - Monitor occupied vs available rooms
+- **Modern UI/UX:**
+	- Fully redesigned home page and dashboard for a professional, mobile-friendly experience
+	- Responsive layouts and improved navigation for all user roles
+- **Stripe Payment Integration:**
+	- Secure online payments for bookings (supports BDT)
+- **PDF Receipts:**
+	- Downloadable booking receipts with all details
+- **Booking Calendar:**
+	- Visual calendar for room availability and booking management
+- **Role-based Dashboards:**
+	- Separate views and quick actions for Admin, Staff, and Customers
+- **Employee Management:**
+	- Add, edit, and manage staff with roles and permissions
+- **Customer Management:**
+	- View all users, pets, and booking history
+- **Room Management:**
+	- Add/remove rooms, set categories (Normal, Standard, Premium), and update prices
+- **Pet Profile Management:**
+	- Owners can add multiple pets with details and photos
+- **Notifications:**
+	- Email notifications for booking confirmations and important updates
+- **API Endpoints:**
+	- RESTful API for bookings, rooms, and user data (for integration/automation)
+- **Logging & Analytics:**
+	- Admin dashboard with booking stats, logs, and analytics
+- **Security:**
+	- Login attempt lockout, CSRF protection, and secure password handling
+
+---
 
 ## Technology Stack
 
-- **Backend:** ![Django](https://img.shields.io/badge/Django-092E20?style=flat&logo=django&logoColor=white) ![Python](https://img.shields.io/badge/Python-3776AB?style=flat&logo=python&logoColor=white)
-- **Frontend:** ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat&logo=html5&logoColor=white) ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=flat&logo=css3&logoColor=white) ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat&logo=javascript&logoColor=black)
-- **Database:** ![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=flat&logo=mysql&logoColor=white)
+- **Backend:** Django, Python
+- **Frontend:** HTML5, CSS3, JavaScript
+- **Database:** MySQL
 - **PDF Generation:** ReportLab
+- **Payments:** Stripe
 - **Authentication:** Django's built-in auth system
-- **Deployment:** ![PythonAnywhere](https://img.shields.io/badge/PythonAnywhere-1D7A8C?style=flat&logoColor=white)
+- **Deployment:** PythonAnywhere
+
+---
+
+##  Project Structure
+
+- `pet/` - Django project settings and root URLs
+- `pethostel/` - Main app (models, views, serializers, templates)
+- `static/` - Static files (CSS, JS, images)
+- `assets/` - Additional images and assets
+- `templates/` - HTML templates
+- `migrations/` - Database migrations
+
+---
+
+## ⚡ Quick Start
+
+1. Clone the repo and install requirements
+2. Configure `.env` for secrets and Stripe keys
+3. Run migrations: `python manage.py migrate`
+4. Collect static files: `python manage.py collectstatic`
+5. Create a superuser: `python manage.py createsuperuser`
+6. Start the server: `python manage.py runserver`
+
+---
